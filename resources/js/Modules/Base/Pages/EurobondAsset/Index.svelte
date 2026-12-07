@@ -66,6 +66,21 @@
         return new Date(date).getTime() < Date.now();
     }
 
+    const months = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
+
     function formatDate(date) {
         if (!date) {
             return "";
@@ -220,14 +235,15 @@
                                 <td>{asset.bank}-{asset.name}</td>
                                 <td>{asset.person}</td>
                                 <td>{formatDate(asset.due_date)}</td>
-                                <td class="has-text-right"
-                                    >{formatAmount(asset)}</td
-                                >
+                                <td class="has-text-right">
+                                    {formatAmount(asset)}
+                                </td>
                                 <td class="has-text-right">
                                     {asset.coupon_interest_rate}%
                                 </td>
-                                <td class="has-text-right">{asset.buy_price}</td
-                                >
+                                <td class="has-text-right">
+                                    {asset.buy_price}
+                                </td>
                                 <td class="has-text-right">
                                     {formatMoney(
                                         (Number(asset.amount) *
@@ -316,8 +332,9 @@
                                         {#if coupon.is_last}
                                             <span
                                                 class="has-text-weight-semibold mr-3"
-                                                >Last</span
                                             >
+                                                Last
+                                            </span>
                                         {/if}{formatMoney(coupon.amount)}
                                     </td>
 
@@ -346,15 +363,39 @@
                 {/if}
 
                 <div class="box mt-5">
-                    <p class="heading">Total value for {block.year}</p>
-                    <div class="buttons">
-                        {#each Object.entries(block.totals) as [unit, total]}
-                            <span class="tag is-medium is-link is-light">
-                                {unit}
-                                {formatMoney(total)}
-                            </span>
-                        {/each}
-                    </div>
+                    <h2 class="title is-6">
+                        Summary — {block.year} — {selectedPerson}
+                    </h2>
+                    <table class="table is-narrow is-fullwidth">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                {#each Object.entries(block.totals) as [unit]}
+                                    <th class="has-text-right">{unit}</th>
+                                {/each}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {#each months as month}
+                                <tr>
+                                    <td>{month}</td>
+                                    {#each Object.values(block.totals) as total}
+                                        <td class="has-text-right">
+                                            {formatMoney(Number(total) / 12)}
+                                        </td>
+                                    {/each}
+                                </tr>
+                            {/each}
+                            <tr class="has-text-weight-semibold">
+                                <td>Total</td>
+                                {#each Object.values(block.totals) as total}
+                                    <td class="has-text-right">
+                                        {formatMoney(total)}
+                                    </td>
+                                {/each}
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             {/if}
         {/each}
