@@ -110,10 +110,14 @@ class EurobondAssetController extends Controller
                 ->get();
 
             $totals = ['USD' => 0.0, 'EUR' => 0.0];
+            $monthly = [
+                'USD' => array_fill(0, 12, 0.0),
+                'EUR' => array_fill(0, 12, 0.0),
+            ];
 
             foreach ($coupons as $coupon) {
                 // The final row shows the full return, but only the coupon part
-                // counts toward the yearly total.
+                // counts toward the totals.
                 $isFinalCoupon = substr((string) ($lastDates[$coupon->eurobond_asset_id] ?? ''), 0, 10)
                     === $coupon->payment_date->toDateString();
                 $coupon->is_last = $isFinalCoupon;
@@ -122,15 +126,23 @@ class EurobondAssetController extends Controller
                     ? round((float) $coupon->amount - (float) $coupon->asset->amount, 2)
                     : (float) $coupon->amount;
 
-                $totals[$coupon->asset->money_unit] += $couponOnly;
+                $unit = $coupon->asset->money_unit;
+                $monthIndex = (int) $coupon->payment_date->format('n') - 1;
+                $totals[$unit] += $couponOnly;
+                $monthly[$unit][$monthIndex] += $couponOnly;
             }
 
             $totals = array_map(fn ($value) => round($value, 2), $totals);
+            $monthly = array_map(
+                fn ($values) => array_map(fn ($value) => round($value, 2), $values),
+                $monthly,
+            );
 
             $years[] = [
                 'year' => $year,
                 'coupons' => $coupons,
                 'totals' => $totals,
+                'monthly' => $monthly,
             ];
         }
 

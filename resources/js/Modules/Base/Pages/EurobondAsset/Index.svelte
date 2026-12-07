@@ -376,12 +376,14 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {#each months as month}
+                            {#each months as month, monthIndex}
                                 <tr>
                                     <td>{month}</td>
-                                    {#each Object.values(block.totals) as total}
+                                    {#each Object.keys(block.totals) as unit}
                                         <td class="has-text-right">
-                                            {formatMoney(Number(total) / 12)}
+                                            {formatMoney(
+                                                block.monthly?.[unit]?.[monthIndex] ?? 0,
+                                            )}
                                         </td>
                                     {/each}
                                 </tr>
